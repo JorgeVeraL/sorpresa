@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestra aventura 8 bits</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1030;--ink:#222;--box:#fffdf2;--pink:#e84a7f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:#fff;font-family:"Press Start 2P",ui-monospace,Menlo,monospace;font-size:10px;line-height:1.8;display:flex;justify-content:center;padding:10px;min-height:100vh;user-select:none}
+#app{width:100%;max-width:560px;position:relative}
+.hud{display:flex;justify-content:space-between;margin-bottom:6px;font-size:9px}
+#wrap{position:relative}
+canvas{width:100%;aspect-ratio:3/2;display:block;image-rendering:pixelated;border:4px solid #fff;border-radius:4px;background:#000;touch-action:none}
+#box{margin-top:8px;background:var(--box);color:var(--ink);border:4px solid var(--ink);outline:3px solid #fff;border-radius:6px;padding:12px;min-height:84px;font-size:10px;line-height:1.9}
+#opts button,.btn{display:block;width:100%;font-family:inherit;font-size:9px;line-height:1.6;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:4px;padding:9px;margin-top:6px;cursor:pointer}
+#opts button:hover,#opts button:focus-visible{background:#ffd3e1}
+.btn{background:var(--pink);color:#fff;text-align:center;display:inline-block;width:auto;padding:10px 16px}
+#pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:4px;justify-content:center;margin-top:10px}
+#pad button{font-family:inherit;font-size:14px;background:#3a2766;color:#fff;border:3px solid #fff;border-radius:6px}
+#pad .u{grid-column:2;grid-row:1}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
+.ov{position:absolute;inset:0;background:rgba(20,8,40,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:5;border-radius:4px}
+.ov h1{font-size:16px;color:#ff8fb7;line-height:1.5;margin:6px 0 12px}
+.ov p,.ov li{font-size:9px;line-height:1.9;margin:6px 0}
+.ov ul{text-align:left;padding-left:16px;max-height:40vh;overflow:auto}
+.heart{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.heart{display:none}}
+[hidden]{display:none!important}
+.mini{position:absolute;right:6px;top:6px;z-index:3;background:#0008;color:#fff;border:2px solid #fff;border-radius:4px;font-family:inherit;font-size:9px;padding:5px 7px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="hud"><span id="lvl">Nivel 1</span><span id="hp"></span></div>
+ <div id="wrap">
+  <canvas id="c" width="240" height="160"></canvas>
+  <button class="mini" id="mute">♪</button>
+  <div class="ov" id="title">
+   <div style="font-size:34px">💕</div>
+   <h1>Nuestra aventura</h1>
+   <p>Muévete con las flechas, WASD o la cruz de abajo, amor.</p>
+   <p>Alguien te va a seguir… y cuando te alcance, tendrá una pregunta para ti jijiji.</p>
+   <button class="btn" id="start">▶ START</button>
+  </div>
+  <div class="ov" id="end" hidden></div>
+ </div>
+ <div id="box"><span id="txt"></span><div id="opts"></div></div>
+ <div id="pad"><button class="u" data-k="up">▲</button><button class="l" data-k="left">◀</button><button class="d" data-k="down">▼</button><button class="r" data-k="right">▶</button></div>
+ <audio id="bgm" src="cancion.mp3" loop preload="auto"></audio>
+</div>
+<script>
+const NOMBRE="mi amor Fa de bebes";
+const L=[
+{n:"Puebla",s:"puebla",
+ q:"Estamos en Puebla, afuera de la casa de la nahuala. ¿Qué pasó ahí?",
+ a:"Nos quedamos afuera y nunca entramos",w:["Entramos y nos pego y morimos","Ni la encontramos"],
+ ok:"¡Eso! Nos quedamos en la puerta con la duda, pipipipi.",no:"Casi. Pista: se nos quedó la curiosidad en la banqueta.",
+ g:"Vale por un viaje a Puebla, y esta vez sí tocamos la puerta de la canija nahuala (paga Diosito)."},
+{n:"Puerto Escondido",s:"puerto",
+ q:"En Puerto Escondido, ¿dónde estuvimos?",
+ a:"En el mar, juntitos de bebes",w:["Escondidos en el hotel","Solo mirando desde lejos"],
+ ok:"¡Sí! El mar y tú, Fa y Mar, que hermoso.",no:"Mmm no. Pista: nos mojamos hasta las rodillas.",
+ g:"Vale por una puesta de sol frente al mar."},
+{n:"Puerto Escondido (de noche)",s:"puerto2",
+ q:"Dato importante de ese viaje: ¿qué le pasó a mi celular?",
+ a:"Se me cayó al agua de mar y y y y",w:["Se me perdió en la arena","Se lo llevó una ola con todo y funda… ¡no, un pelícano!"],
+ ok:"yia putas nada",no:"No. Pista: el celular y el mar no son amigos.",
+ g:"Vale por una sesión de fotos con TU celular, porque el mío ya se bañó."},
+{n:"XV años",s:"xv",
+ q:"Fuimos juntos a unos XV años. ¿De quién eran?",
+ a:"De mi sobrina",w:["De mi primo jocho","De mi prima"],
+ ok:"¡Exacto! Y bailar contigo fue lo mejor de la fiesta (fue el negrote).",no:"No. Pista: es de mi familia.",
+ g:"Vale por un baile, la canción la eliges tú."},
+{n:"La carretera",s:"carretera",
+ q:"Viajamos de mi casa a la tuya y paramos como a las 2 o 3 am. ¿Qué pedimos?",
+ a:"Tú un café y yo un Canada Dry",w:["Hice cruising en el baño","Tú un pan y yo un café"],
+ ok:"¡Sí! Fue muy hermoso y lindo.",no:"Casi. Pista: uno era caliente y el otro tenía burbujas.",
+ g:"Vale por un café y un Canada Dry a las 3 am, a donde tú quieras ir."},
+{n:"Cine CDMX",s:"cine1",
+ q:"En CDMX fuimos al cine a ver…",
+ a:"Super Mario Galaxy",w:["Super Mario Bros","Sonic"],
+ ok:"Fadashi, ganates.",no:"No. Pista: bigotes, gorra roja y tuberías.",
+ g:"Vale por una función de cine con palomitas grandes."},
+{n:"Cine Oaxaca",s:"cine2",
+ q:"Y aquí en Oaxaca fuimos a ver…",
+ a:"La nueva de Spiderman",w:["La nueva de Batman","Openjaime"],
+ ok:"Y luego me enoje en el carro porque soy pro.",no:"No. Pista: telarañas.",
+ g:"Vale por una maratón de películas en casa, con manta y todo (si nos dejamos)."}
+];
+const c=document.getElementById("c"),x=c.getContext("2d");x.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id),bgm=$("bgm");
+const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a|0,b|0,w,h)};
+const T=(s,a,b,col,sz)=>{x.fillStyle=col||"#fff";x.font=(sz||7)+"px 'Press Start 2P',monospace";x.fillText(s,a,b)};
+let lv=0,lives=3,st="title",t=0,fade=0,fadeDir=0,fadeCb=null,bannerT=0,grace=0,gifts=[];
+const P={x:40,y:125},E={x:205,y:125},keys={};
+let solids=[];
+
+/* ===== escenarios ===== */
+function bg(s){
+ if(s=="puebla"){R(0,0,240,160,"#b79f78");for(let j=0;j<20;j++)for(let i=0;i<30;i++)R(i*8+(j%2)*4,j*8,7,7,"#d2bd96");
+  const cs=["#e8806b","#f2c14e","#5fa8d3","#8bc34a","#e8806b"];cs.forEach((q,i)=>{R(i*48,10,48,36,q);R(i*48+8,20,10,12,"#243b55");R(i*48+30,20,10,12,"#243b55");R(i*48,6,48,4,"#fff")});
+  R(96,6,48,40,"#5b3a7a");R(108,24,24,22,"#2b1640");R(112,28,16,18,"#3d2260");T("✦",116,40,"#ffd84d",9);R(100,12,40,8,"#2b1640");T("NAHUALA",102,19,"#ffd84d",5);
+  solids=[[0,0,240,46]]}
+ else if(s=="puerto"||s=="puerto2"){const sun=s=="puerto2";R(0,0,240,160,sun?"#e9c08a":"#f1d9a0");R(0,0,240,56,sun?"#3d4f9a":"#2a9fd6");if(sun){R(0,0,240,14,"#ff9a5c");R(0,14,240,8,"#ffc28a");R(100,12,40,10,"#ffe27a")}
+  for(let r=0;r<3;r++)for(let i=0;i<22;i++){const yy=30+r*8+Math.sin(t*2+i*.7+r)*2;R(i*12+(r*5)%8,yy,8,2,"#ffffffcc")}
+  R(0,52,240,4,"#fff");R(0,56,240,3,"#d8bb80");
+  R(206,70,4,26,"#7a4a21");R(196,64,24,6,"#2e8b3a");R(200,58,16,6,"#3fae4d");R(190,70,12,4,"#2e8b3a");R(216,70,12,4,"#2e8b3a");
+  for(let i=0;i<6;i++)R(20+i*37,110+(i%3)*14,3,3,"#fff6");
+  solids=[[0,0,240,52],[204,92,8,6]]}
+ else if(s=="xv"){R(0,0,240,160,"#fff");for(let j=0;j<10;j++)for(let i=0;i<15;i++)if((i+j)%2)R(i*16,j*16,16,16,"#f7bcd3");
+  R(0,0,240,40,"#5a2a6e");T("XV AÑOS",84,22,"#ffd84d",8);
+  [["#e84a7f",20],["#ffd84d",52],["#5fa8d3",188],["#8bc34a",216]].forEach(([q,a],i)=>{R(a,50+Math.sin(t*2+i)*2,10,12,q);R(a+4,62+Math.sin(t*2+i)*2,1,14,"#555")});
+  const hue=["#ff6","#6ff","#f6f"][Math.floor(t*4)%3];R(116,40,8,8,hue);
+  R(60,70,22,16,"#fff");R(60,70,22,3,"#e84a7f");R(60,86,22,3,"#999");R(158,70,22,16,"#fff");R(158,70,22,3,"#e84a7f");R(158,86,22,3,"#999");R(66,64,10,6,"#ffd3e1");R(164,64,10,6,"#ffd3e1");
+  solids=[[0,0,240,40],[60,70,22,18],[158,70,22,18]]}
+ else if(s=="carretera"){R(0,0,240,160,"#262638");R(0,0,240,10,"#0b0b1c");for(let i=0;i<14;i++)if((Math.floor(t*3)+i)%4)R(i*18+5,3+(i*7)%5,1,1,"#fff");
+  R(0,10,240,36,"#3e5c76");R(60,16,120,30,"#4d7090");R(70,22,18,14,"#ffe27a");R(150,22,18,14,"#ffe27a");R(100,24,40,22,"#ffe27a");R(112,30,16,16,"#1a2a3a");R(70,10,100,8,"#d62839");T("TIENDA 24H",78,17,"#fff",5);
+  for(let i=0;i<8;i++)R(i*32+4,112,18,3,"#ffd84d");R(0,46,240,3,"#888");
+  R(200,52,6,8,"#fff");R(201,50,4,2,"#fff");R(24,52,6,10,"#2a9d8f");
+  solids=[[0,0,240,48]]}
+ else{const m=s=="cine1";R(0,0,240,160,m?"#7a1f2b":"#1d3557");for(let j=0;j<10;j++)for(let i=0;i<15;i++)if((i*3+j*2)%5==0)R(i*16+4,j*16+4,4,4,m?"#a63446":"#3a5f8f");
+  R(0,0,240,46,"#14101f");R(0,40,240,6,"#ffd84d");
+  if(m){R(40,6,34,32,"#e63946");R(48,12,18,6,"#fff");R(50,20,14,10,"#f4c7a0");R(50,26,14,3,"#333");T("MARIO",43,36,"#fff",4);R(160,6,34,32,"#2a9d8f");R(168,14,18,16,"#ffd84d")}
+  else{R(40,6,34,32,"#c1121f");for(let k=0;k<5;k++){x.fillStyle="#111";x.fillRect(57,22,1,1);x.beginPath();x.strokeStyle="#111";x.lineWidth=1;x.moveTo(57,22);x.lineTo(42+k*7,6+(k%2)*30);x.stroke()}R(52,18,10,8,"#1d3d8f");T("SPIDER",42,36,"#fff",4);R(160,6,34,32,"#264653");R(168,14,18,16,"#e9c46a")}
+  R(190,50,32,22,"#d62839");for(let i=0;i<4;i++)R(190+i*8,50,4,22,"#fff");R(190,46,32,4,"#ffd84d");
+  solids=[[0,0,240,46],[188,46,36,28]]}
+}
+/* ===== personajes ===== */
+function person(px,py,him,dir,fr){
+ const hair=him?"#1a1a1a":"#5a2d0c",shirt=him?"#2f6fdb":"#ff6fa3",leg=him?"#2a2f55":"#f4c7a0",b=(Math.floor(fr*8)%2)*1;
+ R(px+1,py+13,6,2,"#0004");
+ R(px+1,py+10,2,3+b,leg);R(px+5,py+10,2,3+(1-b),leg);
+ R(px,py+5,8,6,shirt);if(!him){R(px-1,py+9,10,3,shirt)}
+ R(px+1,py,6,6,"#f4c7a0");R(px,py-1,8,3,hair);if(!him||true){if(!him){R(px-1,py+1,2,7,hair);R(px+7,py+1,2,7,hair)}}
+ if(dir!="up"){R(px+2,py+3,1,1,"#222");R(px+5,py+3,1,1,"#222")}
+}
+function hit(a,b){return solids.some(s=>a<s[0]+s[2]&&a+6>s[0]&&b<s[1]+s[3]&&b+4>s[1])}
+let dir="down",fr=0,efr=0,edir="down";
+function move(o,dx,dy){let nx=o.x+dx,ny=o.y+dy;
+ if(!hit(nx+1,o.y+9)&&nx>0&&nx<232)o.x=nx;if(!hit(o.x+1,ny+9)&&ny>0&&ny<146)o.y=ny}
+/* ===== diálogo ===== */
+let ty=null;
+function say(s,cb,opts){clearInterval(ty);$("opts").innerHTML="";const el=$("txt");el.textContent="";let i=0;
+ ty=setInterval(()=>{el.textContent=s.slice(0,++i);if(i>=s.length){clearInterval(ty);if(opts)opts();else if(cb){const b=document.createElement("button");b.textContent="▶ Continuar";b.onclick=cb;$("opts").appendChild(b);b.focus({preventScroll:true})}}},18)}
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+function ask(){const d=L[lv];st="dialog";
+ say("💙 "+d.q,null,()=>{shuffle([{t:d.a,c:1},...d.w.map(t=>({t,c:0}))]).forEach((o,i)=>{const b=document.createElement("button");b.textContent=(i+1)+". "+o.t;b.onclick=()=>answer(o.c);$("opts").appendChild(b)})})}
+function answer(ok){const d=L[lv];$("opts").innerHTML="";
+ if(ok){hearts(16);gifts.push(d.g);say(d.ok+" 🎁 ¡Recibiste un regalo! "+d.g,()=>nextLevel())}
+ else{lives--;hud();if(lives<=0){say("💔 "+d.no,()=>lose());return}
+  say("💔 "+d.no+" Respira, mi vida, te dejo intentarlo otra vez.",()=>{E.x=205;E.y=125;P.x=40;P.y=125;grace=1.5;st="walk";say("Aléjate si quieres… pero sé que me dejarás alcanzarte. 💕",null)})}}
+function nextLevel(){fadeDir=1;fadeCb=()=>{lv++;if(lv>=L.length){win();return}loadLevel();fadeDir=-1};st="fade"}
+function loadLevel(){P.x=40;P.y=125;E.x=205;E.y=125;bannerT=2;st="banner";$("lvl").textContent="Nivel "+(lv+1)+"/"+L.length+" · "+L[lv].n;bg(L[lv].s);say("Muévete… alguien viene detrás de ti. 💕",null)}
+function hud(){$("hp").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives)}
+function hearts(n,e){for(let k=0;k<n;k++){const h=document.createElement("div");h.className="heart";h.textContent=e||"💖";h.style.left=Math.random()*100+"vw";h.style.fontSize=16+Math.random()*20+"px";h.style.animationDuration=3+Math.random()*3+"s";h.style.animationDelay=Math.random()*1.5+"s";document.body.appendChild(h);setTimeout(()=>h.remove(),7500)}}
+function lose(){hearts(40,"🌹");const o=$("end");o.hidden=false;o.innerHTML=`<div style="font-size:34px">🌹🤗</div><h1>Game over…</h1><p>…pero perder contigo también es ganar.</p><p>Premio de consolación: un abrazo larguísimo, y un café con Canada Dry cuando quieras.</p><button class="btn" id="rt">↻ Reintentar</button>`;$("rt").onclick=()=>{o.hidden=true;lives=3;hud();loadLevel()}}
+function win(){st="end";fade=0;fadeDir=0;hearts(60);const o=$("end");o.hidden=false;
+ o.innerHTML=`<div style="font-size:32px">🏆💖</div><h1>¡Lo lograste!</h1><p>Tus regalos:</p><ul>${gifts.map(g=>"<li>🎁 "+g+"</li>").join("")}</ul><p>Feliz año y 4 meses, mi vida ${NOMBRE}. Gracias por cada lugar, cada madrugada y cada película. Te amo demasiado. 💕</p><button class="btn" id="rp">↻ Jugar otra vez</button>`;
+ $("rp").onclick=()=>{o.hidden=true;lv=0;lives=3;gifts=[];hud();loadLevel()}}
+/* ===== bucle ===== */
+let last=0;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
+ bg(L[Math.min(lv,L.length-1)].s);
+ if(st=="walk"||st=="banner"){
+  let dx=0,dy=0;if(keys.left)dx--;if(keys.right)dx++;if(keys.up)dy--;if(keys.down)dy++;
+  if(dx||dy){const n=Math.hypot(dx,dy);move(P,dx/n*58*dt,dy/n*58*dt);fr+=dt;dir=dy<0?"up":dy>0?"down":dir}
+  if(st=="banner"){bannerT-=dt;if(bannerT<=0)st="walk"}
+  else{grace=Math.max(0,grace-dt);if(!grace){const ex=P.x-E.x,ey=P.y-E.y,d=Math.hypot(ex,ey)||1,sp=34+lv*3;move(E,ex/d*sp*dt,ey/d*sp*dt);efr+=dt;edir=ey<0?"up":"down";
+   if(d<10){st="dialog";ask()}}}}
+ const ents=[[P,0],[E,1]].sort((a,b)=>a[0].y-b[0].y);
+ ents.forEach(([o,h])=>person(o.x,o.y,h,h?edir:dir,h?efr:fr));
+ if(st=="walk"||st=="banner"){const d=Math.hypot(P.x-E.x,P.y-E.y);if(d<60)T("♥",E.x+1,E.y-4-Math.sin(t*8)*2,"#ff5c8a",9)}
+ if(st=="dialog"&&Math.hypot(P.x-E.x,P.y-E.y)<14)T("♥",(P.x+E.x)/2+1,Math.min(P.y,E.y)-6-Math.sin(t*8)*2,"#ff5c8a",10);
+ if(st=="banner"&&L[lv]){R(0,66,240,26,"#000a");T("NIVEL "+(lv+1),90,78,"#ffd84d",7);T(L[lv].n.toUpperCase(),Math.max(6,120-L[lv].n.length*3.5),88,"#fff",6)}
+ fade+=fadeDir*dt*1.6;if(fadeDir&&(fade>=1||fade<=0)){fade=Math.min(1,Math.max(0,fade));if(fadeDir==1&&fadeCb){const f=fadeCb;fadeCb=null;f()}else if(fadeDir==-1){fadeDir=0}if(fadeDir==1&&!fadeCb)fadeDir=0}
+ if(fade>0){x.globalAlpha=fade;R(0,0,240,160,"#000");x.globalAlpha=1}
+ requestAnimationFrame(frame)}
+/* ===== controles ===== */
+const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
+addEventListener("keydown",e=>{if(map[e.key]){keys[map[e.key]]=1;if(st!="title")e.preventDefault()}
+ if(st=="dialog"&&"123".includes(e.key)){const b=$("opts").querySelectorAll("button")[+e.key-1];if(b&&b.textContent.match(/^\d/))b.click()}});
+addEventListener("keyup",e=>{if(map[e.key])keys[map[e.key]]=0});
+document.querySelectorAll("#pad button").forEach(b=>{const k=b.dataset.k;
+ b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=1});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
+c.addEventListener("pointermove",e=>{if(e.buttons){const r=c.getBoundingClientRect(),tx=(e.clientX-r.left)/r.width*240,ty2=(e.clientY-r.top)/r.height*160;
+ keys.left=tx<P.x+4-4;keys.right=tx>P.x+4+4;keys.up=ty2<P.y+8-4;keys.down=ty2>P.y+8+4}});
+c.addEventListener("pointerup",()=>{keys.left=keys.right=keys.up=keys.down=0});
+$("mute").onclick=()=>{bgm.paused?bgm.play().catch(()=>{}):bgm.pause()};
+$("start").onclick=()=>{$("title").hidden=true;bgm.volume=.7;bgm.play().catch(()=>{});hud();loadLevel();};
+hud();bg(L[0].s);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
