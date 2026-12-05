@@ -6,192 +6,787 @@
 <title>Nuestra aventura 8 bits</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1b1030;--ink:#222;--box:#fffdf2;--pink:#e84a7f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#1b1030;--ink:#222;--box:#fffdf2;--pink:#e84a7f;--gold:#ffd84d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:#fff;font-family:"Press Start 2P",ui-monospace,Menlo,monospace;font-size:10px;line-height:1.8;display:flex;justify-content:center;padding:10px;min-height:100vh;user-select:none}
-#app{width:100%;max-width:560px;position:relative}
-.hud{display:flex;justify-content:space-between;margin-bottom:6px;font-size:9px}
-#wrap{position:relative}
-canvas{width:100%;aspect-ratio:3/2;display:block;image-rendering:pixelated;border:4px solid #fff;border-radius:4px;background:#000;touch-action:none}
-#box{margin-top:8px;background:var(--box);color:var(--ink);border:4px solid var(--ink);outline:3px solid #fff;border-radius:6px;padding:12px;min-height:84px;font-size:10px;line-height:1.9}
-#opts button,.btn{display:block;width:100%;font-family:inherit;font-size:9px;line-height:1.6;text-align:left;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:4px;padding:9px;margin-top:6px;cursor:pointer}
+html{scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior:none}
+body{margin:0;background:radial-gradient(circle at top,#2a184d 0%,#140b24 100%);color:#fff;font-family:"Press Start 2P",ui-monospace,Menlo,monospace;font-size:10px;line-height:1.7;display:flex;justify-content:center;align-items:stretch;padding:6px 8px;min-height:100dvh;max-height:100dvh;overflow:hidden;user-select:none;touch-action:none}
+#app{width:100%;max-width:540px;display:flex;flex-direction:column;justify-content:space-between;position:relative;height:100%}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:7.5px;gap:4px}
+.hud-right{display:flex;align-items:center;gap:5px}
+.mp3-mini{background:#3a2766;color:#ffd84d;border:2px solid #fff;border-radius:4px;padding:3px 6px;font-size:7px;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+.subhud{display:flex;justify-content:space-between;align-items:center;background:#2a194a;border:2px solid #fff;border-radius:4px;padding:4px 7px;margin-bottom:5px;font-size:7.5px;color:#ffd84d;gap:6px}
+#objHud{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#statusHud{white-space:nowrap}
+.pulse{animation:pulse .5s ease 3}
+@keyframes pulse{50%{transform:scale(1.18)}}
+#wrap{position:relative;flex-shrink:0}
+canvas{width:100%;aspect-ratio:3/2;display:block;image-rendering:pixelated;border:3px solid #fff;border-radius:6px;background:#000;box-shadow:0 6px 18px rgba(0,0,0,.55);touch-action:none}
+#box{margin-top:6px;background:var(--box);color:var(--ink);border:3px solid var(--ink);outline:2px solid #fff;border-radius:6px;padding:8px 10px;min-height:74px;max-height:135px;overflow-y:auto;font-size:8.5px;line-height:1.65;flex-shrink:1}
+#opts button,.btn{display:block;width:100%;font-family:inherit;font-size:8px;line-height:1.5;text-align:left;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:4px;padding:7px 8px;margin-top:5px;cursor:pointer}
 #opts button:hover,#opts button:focus-visible{background:#ffd3e1}
-.btn{background:var(--pink);color:#fff;text-align:center;display:inline-block;width:auto;padding:10px 16px}
-#pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:4px;justify-content:center;margin-top:10px}
-#pad button{font-family:inherit;font-size:14px;background:#3a2766;color:#fff;border:3px solid #fff;border-radius:6px}
-#pad .u{grid-column:2;grid-row:1}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
-.ov{position:absolute;inset:0;background:rgba(20,8,40,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:5;border-radius:4px}
-.ov h1{font-size:16px;color:#ff8fb7;line-height:1.5;margin:6px 0 12px}
-.ov p,.ov li{font-size:9px;line-height:1.9;margin:6px 0}
-.ov ul{text-align:left;padding-left:16px;max-height:40vh;overflow:auto}
+.btn{background:var(--pink);color:#fff;text-align:center;display:inline-block;width:auto;padding:10px 18px;border:3px solid #fff;box-shadow:0 3px 0 #8f1d45;font-size:9.5px;margin-top:8px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8f1d45}
+.controls-row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding:6px 14px 4px;gap:12px;touch-action:none}
+#joyZone{width:108px;height:108px;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none}
+#joyBase{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08) 0%,rgba(58,39,102,.55) 70%,rgba(255,255,255,.22) 100%);border:3px solid rgba(255,255,255,.75);box-shadow:inset 0 0 12px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4);position:relative;display:flex;align-items:center;justify-content:center}
+#joyBase::before{content:"";position:absolute;width:36px;height:36px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.25)}
+#joyStick{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9ec0,#e84a7f 70%,#a82050 100%);border:3px solid #fff;box-shadow:0 4px 8px rgba(0,0,0,.55);position:absolute;transform:translate(0,0);transition:transform .06s ease-out;pointer-events:none}
+#joyStick.active{transition:none;background:radial-gradient(circle at 35% 35%,#ffd84d,#ff6fa3 70%,#c92a63 100%)}
+.joy-label{position:absolute;bottom:-13px;font-size:6.5px;color:#d6c6ff;letter-spacing:.5px}
+.act-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+#actBtn{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff85b3,#e84a7f 65%,#9e1947 100%);color:#fff;font-family:inherit;font-size:17px;border:3.5px solid #fff;box-shadow:0 5px 0 #7a1236,0 8px 14px rgba(0,0,0,.45);cursor:pointer;touch-action:none}
+#actBtn:active,#actBtn.pressed{transform:translateY(3px);box-shadow:0 1px 0 #7a1236;background:#ff6fa3}
+.act-hint{font-size:6.5px;color:#d6c6ff;text-align:center}
+.ov{position:absolute;inset:0;background:rgba(18,7,36,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;z-index:5;border-radius:4px}
+.ov h1{font-size:13px;color:#ff8fb7;line-height:1.4;margin:3px 0 6px}
+.ov p,.ov li{font-size:7.5px;line-height:1.6;margin:3px 0}
+.ov ul{text-align:left;padding-left:14px;max-height:34vh;overflow:auto;background:#28154a;border:2px solid #fff3;border-radius:4px;padding-top:5px;padding-bottom:5px;padding-right:8px;width:100%}
 .heart{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards;z-index:9}
 @keyframes fall{to{transform:translateY(110vh) rotate(40deg)}}
 @media (prefers-reduced-motion:reduce){.heart{display:none}}
 [hidden]{display:none!important}
-.mini{position:absolute;right:6px;top:6px;z-index:3;background:#0008;color:#fff;border:2px solid #fff;border-radius:4px;font-family:inherit;font-size:9px;padding:5px 7px}
+.mini{position:absolute;right:6px;top:6px;z-index:3;background:#000a;color:#fff;border:2px solid #fff;border-radius:4px;font-family:inherit;font-size:8px;padding:4px 6px;cursor:pointer}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-2px)}}
+.shaking{animation:shake .25s linear}
 </style>
 </head>
 <body>
 <div id="app">
- <div class="hud"><span id="lvl">Nivel 1</span><span id="hp"></span></div>
+ <div class="hud">
+   <span id="lvl">Nivel 1/7</span>
+   <div class="hud-right">
+     <label class="mp3-mini" title="Cargar canción MP3">🎵 MP3<input type="file" id="mp3Hud" accept="audio/mpeg,audio/*" hidden></label>
+     <span id="eggsHud">⭐ 0/7</span>
+     <span id="hp">❤️❤️❤️</span>
+   </div>
+ </div>
+ <div class="subhud"><span id="objHud">Objetivo: Cargando...</span><span id="statusHud">🔒 Falta misión</span></div>
  <div id="wrap">
   <canvas id="c" width="240" height="160"></canvas>
-  <button class="mini" id="mute">♪</button>
+  <button class="mini" id="mute" title="Sonido / Música">♪ ON</button>
   <div class="ov" id="title">
-   <div style="font-size:34px">💕</div>
+   <div style="font-size:24px">💕</div>
    <h1>Nuestra aventura</h1>
-   <p>Muévete con las flechas, WASD o la cruz de abajo, amor.</p>
-   <p>Alguien te va a seguir… y cuando te alcance, tendrá una pregunta para ti jijiji.</p>
+   <p>Usa el <b>Joystick</b> izquierdo para moverte y <b>[A]</b> para tocar puertas, buscar o lanzar estrellitas.</p>
+   <p>Completa la misión de cada recuerdo y busca los <b>7 Easter Eggs ⭐</b>. Ojo: cuando termines la misión, ¡él empieza a perseguirte! jijiji</p>
    <button class="btn" id="start">▶ START</button>
   </div>
   <div class="ov" id="end" hidden></div>
  </div>
  <div id="box"><span id="txt"></span><div id="opts"></div></div>
- <div id="pad"><button class="u" data-k="up">▲</button><button class="l" data-k="left">◀</button><button class="d" data-k="down">▼</button><button class="r" data-k="right">▶</button></div>
+ <div class="controls-row">
+   <div id="joyZone"><div id="joyBase"><div id="joyStick"></div></div><span class="joy-label">MOVER</span></div>
+   <div class="act-wrap"><button id="actBtn">A</button><span class="act-hint">Acción / Espacio</span></div>
+ </div>
  <audio id="bgm" src="cancion.mp3" loop preload="auto"></audio>
 </div>
-<script>
-const NOMBRE="mi amor Fa de bebes";
-const L=[
-{n:"Puebla",s:"puebla",
- q:"Estamos en Puebla, afuera de la casa de la nahuala. ¿Qué pasó ahí?",
- a:"Nos quedamos afuera y nunca entramos",w:["Entramos y nos pego y morimos","Ni la encontramos"],
- ok:"¡Eso! Nos quedamos en la puerta con la duda, pipipipi.",no:"Casi. Pista: se nos quedó la curiosidad en la banqueta.",
- g:"Vale por un viaje a Puebla, y esta vez sí tocamos la puerta de la canija nahuala (paga Diosito)."},
-{n:"Puerto Escondido",s:"puerto",
- q:"En Puerto Escondido, ¿dónde estuvimos?",
- a:"En el mar, juntitos de bebes",w:["Escondidos en el hotel","Solo mirando desde lejos"],
- ok:"¡Sí! El mar y tú, Fa y Mar, que hermoso.",no:"Mmm no. Pista: nos mojamos hasta las rodillas.",
- g:"Vale por una puesta de sol frente al mar."},
-{n:"Puerto Escondido (de noche)",s:"puerto2",
- q:"Dato importante de ese viaje: ¿qué le pasó a mi celular?",
- a:"Se me cayó al agua de mar y y y y",w:["Se me perdió en la arena","Se lo llevó una ola con todo y funda… ¡no, un pelícano!"],
- ok:"yia putas nada",no:"No. Pista: el celular y el mar no son amigos.",
- g:"Vale por una sesión de fotos con TU celular, porque el mío ya se bañó."},
-{n:"XV años",s:"xv",
- q:"Fuimos juntos a unos XV años. ¿De quién eran?",
- a:"De mi sobrina",w:["De mi primo jocho","De mi prima"],
- ok:"¡Exacto! Y bailar contigo fue lo mejor de la fiesta (fue el negrote).",no:"No. Pista: es de mi familia.",
- g:"Vale por un baile, la canción la eliges tú."},
-{n:"La carretera",s:"carretera",
- q:"Viajamos de mi casa a la tuya y paramos como a las 2 o 3 am. ¿Qué pedimos?",
- a:"Tú un café y yo un Canada Dry",w:["Hice cruising en el baño","Tú un pan y yo un café"],
- ok:"¡Sí! Fue muy hermoso y lindo.",no:"Casi. Pista: uno era caliente y el otro tenía burbujas.",
- g:"Vale por un café y un Canada Dry a las 3 am, a donde tú quieras ir."},
-{n:"Cine CDMX",s:"cine1",
- q:"En CDMX fuimos al cine a ver…",
- a:"Super Mario Galaxy",w:["Super Mario Bros","Sonic"],
- ok:"Fadashi, ganates.",no:"No. Pista: bigotes, gorra roja y tuberías.",
- g:"Vale por una función de cine con palomitas grandes."},
-{n:"Cine Oaxaca",s:"cine2",
- q:"Y aquí en Oaxaca fuimos a ver…",
- a:"La nueva de Spiderman",w:["La nueva de Batman","Openjaime"],
- ok:"Y luego me enoje en el carro porque soy pro.",no:"No. Pista: telarañas.",
- g:"Vale por una maratón de películas en casa, con manta y todo (si nos dejamos)."}
-];
-const c=document.getElementById("c"),x=c.getContext("2d");x.imageSmoothingEnabled=false;
-const $=id=>document.getElementById(id),bgm=$("bgm");
-const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a|0,b|0,w,h)};
-const T=(s,a,b,col,sz)=>{x.fillStyle=col||"#fff";x.font=(sz||7)+"px 'Press Start 2P',monospace";x.fillText(s,a,b)};
-let lv=0,lives=3,st="title",t=0,fade=0,fadeDir=0,fadeCb=null,bannerT=0,grace=0,gifts=[];
-const P={x:40,y:125},E={x:205,y:125},keys={};
-let solids=[];
 
-/* ===== escenarios ===== */
+<script>
+const NOMBRE = "mi amor Fa de bebes";
+
+const L = [
+{ n:"Puebla", s:"puebla",
+  q:"Estamos en Puebla, afuera de la casa de la nahuala. ¿Qué pasó ahí?",
+  a:"Nos quedamos afuera y nunca entramos",
+  w:["Entramos y nos pego y morimos","Ni la encontramos"],
+  ok:"¡Eso! Nos quedamos en la puerta con la duda, pipipipi.",
+  no:"Casi. Pista: se nos quedó la curiosidad en la banqueta.",
+  g:"Vale por un viaje a Puebla, y esta vez sí tocamos la puerta de la canija nahuala (paga Diosito).",
+  eggName:"Ojos de la Nahuala 👁️",
+  hint:"Toca 3 veces la puerta de la Nahuala con [A] y recoge el camote poblano 🍠" },
+{ n:"Puerto Escondido", s:"puerto",
+  q:"En Puerto Escondido, ¿dónde estuvimos?",
+  a:"En el mar, juntitos de bebes",
+  w:["Escondidos en el hotel","Solo mirando desde lejos"],
+  ok:"¡Sí! El mar y tú, Fa y Mar, que hermoso.",
+  no:"Mmm no. Pista: nos mojamos hasta las rodillas.",
+  g:"Vale por una puesta de sol frente al mar.",
+  eggName:"Fa + Mar en la arena 🏖️",
+  hint:"Recoge las 3 conchitas en la arena esquivando al cangrejo 🐚" },
+{ n:"Puerto Escondido (de noche)", s:"puerto2",
+  q:"Dato importante de ese viaje: ¿qué le pasó a mi celular?",
+  a:"Se me cayó al agua de mar y y y y",
+  w:["Se me perdió en la arena","Se lo llevó una ola con todo y funda… ¡no, un pelícano!"],
+  ok:"yia putas nada",
+  no:"No. Pista: el celular y el mar no son amigos.",
+  g:"Vale por una sesión de fotos con TU celular, porque el mío ya se bañó.",
+  eggName:"Arroz anti-celular mojado 🍚",
+  hint:"Revisa las 4 ondas en el mar con [A] hasta hallar el celular mojado 📱💧" },
+{ n:"XV años", s:"xv",
+  q:"Fuimos juntos a unos XV años. ¿De quién eran?",
+  a:"De mi sobrina",
+  w:["De mi primo jocho","De mi prima"],
+  ok:"¡Exacto! Y bailar contigo fue lo mejor de la fiesta (fue el negrote).",
+  no:"No. Pista: es de mi familia.",
+  g:"Vale por un baile, la canción la eliges tú.",
+  eggName:"Aqui baila el Negrote 🔊",
+  hint:"Esquiva a los bailarines y recoge la Maruchan con [A] 🍜" },
+{ n:"La carretera", s:"carretera",
+  q:"Viajamos de mi casa a la tuya y paramos como a las 2 o 3 am. ¿Qué pedimos?",
+  a:"Tú un café y yo un Canada Dry",
+  w:["Hice cruising en el baño","Tú un pan y yo un café"],
+  ok:"¡Sí! Fue muy hermoso y lindo.",
+  no:"Casi. Pista: uno era caliente y el otro tenía burbujas.",
+  g:"Vale por un café y un Canada Dry a las 3 am, a donde tú quieras ir.",
+  eggName:"Baño OCUPADO de las 3 AM 🚪",
+  hint:"Esquiva los conos y recoge el Café ☕ y el Canada Dry 🥤 con [A]" },
+{ n:"Cine CDMX", s:"cine1",
+  q:"En CDMX fuimos al cine a ver…",
+  a:"Super Mario Galaxy",
+  w:["Super Mario Bros","Sonic"],
+  ok:"Fadashi, ganates.",
+  no:"No. Pista: bigotes, gorra roja y tuberías.",
+  g:"Vale por una función de cine con palomitas grandes.",
+  eggName:"Luma de Mario Galaxy 🌟",
+  hint:"Derrota a los 2 Goombas con estrellitas [A] y recoge las palomitas 🍿" },
+{ n:"Cine Oaxaca", s:"cine2",
+  q:"Y aquí en Oaxaca fuimos a ver…",
+  a:"La nueva de Spiderman",
+  w:["La nueva de Batman","Openjaime"],
+  ok:"Y luego me enoje en el carro porque soy pro.",
+  no:"No. Pista: telarañas.",
+  g:"Vale por una maratón de películas en casa, con manta y todo (si nos dejamos).",
+  eggName:"El carro en modo Pro 🚗💙",
+  hint:"Atrapa las 3 arañitas con [A] en el lobby 🕷️" }
+];
+
+const c = document.getElementById("c"), x = c.getContext("2d");
+x.imageSmoothingEnabled = false;
+const $ = id => document.getElementById(id), bgm = $("bgm");
+const R = (a,b,w,h,col) => { x.fillStyle = col; x.fillRect(a|0, b|0, w, h); };
+const T = (s,a,b,col,sz) => { x.fillStyle = col||"#fff"; x.font = (sz||7)+"px 'Press Start 2P',monospace"; x.fillText(s, a, b); };
+
+/* ===== SONIDO ===== */
+let audioCtx = null, muted = false;
+function initAudio(){ try{ if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext; if(AC) audioCtx=new AC();} if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume().catch(()=>{}); }catch(_){} }
+function tone(freq,dur=.1,type="square",vol=.07,slide=0){
+  if(muted) return; initAudio(); if(!audioCtx) return;
+  try{ const now=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,now);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),now+dur);
+    g.gain.setValueAtTime(vol,now); g.gain.exponentialRampToValueAtTime(.001,now+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now+dur);
+  }catch(_){}
+}
+const sfx = {
+  knock:()=>{tone(120,.08,"triangle",.12);setTimeout(()=>tone(95,.09,"triangle",.12),110)},
+  pick:()=>{tone(523,.07,"square",.06);setTimeout(()=>tone(784,.12,"square",.06),70)},
+  egg:()=>{[587,784,987,1174].forEach((f,i)=>setTimeout(()=>tone(f,.1,"square",.07),i*65))},
+  alert:()=>{[880,660,880,1100].forEach((f,i)=>setTimeout(()=>tone(f,.09,"square",.07),i*80))},
+  hit:()=>tone(180,.15,"sawtooth",.08,-110),
+  shoot:()=>tone(880,.08,"square",.05,-400),
+  boom:()=>tone(140,.16,"sawtooth",.08,-90),
+  splash:()=>tone(300,.12,"triangle",.07,180),
+  win:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.14,"square",.07),i*90))}
+};
+
+/* ===== ESTADO ===== */
+let lv=0, lives=3, st="title", t=0, fade=0, fadeDir=0, fadeCb=null;
+let bannerT=0, grace=0, gifts=[], foundEggs=new Set();
+const P={x:40,y:125}, E={x:205,y:125}, keys={};
+let solids=[], items=[], hazards=[], interactables=[], projectiles=[], particles=[], amb=[];
+let missionDone=false, missionData={}, discoParty=false, proMode=false;
+let dir="down", fr=0, efr=0, edir="down", hintCooldown=0, dustTimer=0, actionAnim=0;
+let pMoving=false, eMoving=false, alertT=0, flash=0, heartT=0, popup=null;
+const joyVec={x:0,y:0};
+
+function screenShake(){ const w=$("wrap"); w.classList.remove("shaking"); void w.offsetWidth; w.classList.add("shaking"); }
+function addParticles(px,py,col,count=8){ for(let i=0;i<count;i++){ const a=Math.random()*Math.PI*2, s=15+Math.random()*35; particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.4+Math.random()*.3,col}); } }
+
+/* ===== MP3 ===== */
+let customSongUrl=null;
+$("mp3Hud").addEventListener("change", e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  if(customSongUrl) URL.revokeObjectURL(customSongUrl);
+  customSongUrl=URL.createObjectURL(f); bgm.src=customSongUrl; bgm.volume=.75;
+  if(!muted) bgm.play().catch(()=>{}); sfx.pick();
+});
+
+/* ===== NIVELES ===== */
+function egg(n,ex,ey,w,h,msg,extra){
+  interactables.push({id:"egg"+n,x:ex,y:ey,w,h,egg:n,act:()=>{
+    if(extra) extra();
+    addParticles(ex+w/2,ey+h/2,"#ffd84d",14);
+    popup={txt:"⭐ ¡Easter Egg!",life:1.6};
+    discoverEgg(n,msg);
+  }});
+}
+
+function setupLevel(idx){
+  items=[]; hazards=[]; interactables=[]; projectiles=[]; particles=[];
+  missionDone=false; discoParty=false; proMode=false; alertT=0; missionData={};
+  const night = idx===2||idx===4;
+  amb = Array.from({length:night?18:12},()=>({x:Math.random()*240,y:50+Math.random()*100,p:Math.random()*6,night}));
+
+  if(idx===0){
+    missionData={knocks:0,camote:false};
+    items.push({id:"camote",x:185,y:105,type:"camote",taken:false});
+    interactables.push({id:"door",x:108,y:26,w:24,h:24,act:()=>{
+      sfx.knock(); screenShake();
+      if(missionData.knocks<3){
+        missionData.knocks++; addParticles(120,38,"#ffd84d",6);
+        if(missionData.knocks<3) say(`*TOC TOC* (${missionData.knocks}/3) Se escucha un eco adentro... sigue tocando con [A].`,null);
+        else say("¡TOC TOC TOC! Nadie abrió... qué miedo y qué risa jijiji. Ahora recoge el camote poblano 🍠",null);
+        checkMission();
+      } else say("Ya tocamos 3 veces y la Nahuala ni sus luces. ¡Mejor vámonos!",null);
+    }});
+    egg(0,148,16,22,30,"👁️ ¡Easter Egg! En la ventana se asoman dos ojitos brillantes: la Nahuala nos vio… y nosotros nos quedamos afuera igual 😂");
+  }
+  else if(idx===1){
+    missionData={shells:0};
+    items.push({id:"s1",x:50,y:75,type:"shell",taken:false},{id:"s2",x:130,y:125,type:"shell",taken:false},{id:"s3",x:195,y:105,type:"shell",taken:false});
+    hazards.push({x:90,y:88,vx:42,minX:35,maxX:175,type:"crab"});
+    egg(1,92,96,36,32,"🏖️ ¡Easter Egg! Alguien dibujó en la arena: 'Fa + Mar'. La ola se lo quiere llevar, pero tú lo cuidas 💕");
+  }
+  else if(idx===2){
+    missionData={phoneFound:false};
+    const spots=[
+      {id:"w1",x:35,y:50,msg:"¡Splash! Sacaste una chancla perdida 🩴... sigue buscando en otra onda."},
+      {id:"w2",x:95,y:48,msg:"¡Glup! Un pez globo te miró feo 🐡 y regresó al mar."},
+      {id:"w3",x:155,y:51,msg:"Puras algas verdes 🌿... ¡por aquí no cayó!"},
+      {id:"phone",x:205,y:49,isPhone:true}];
+    spots.forEach(sp=>interactables.push({id:sp.id,x:sp.x-6,y:sp.y-6,w:18,h:18,ripple:true,checked:false,act:function(){
+      if(sp.isPhone){
+        if(!missionData.phoneFound){ missionData.phoneFound=true; this.checked=true; sfx.egg(); addParticles(sp.x,sp.y,"#4cc9f0",14);
+          say("📱💧 ¡NOOO! ¡Aquí está el celular echando chispitas en el agua salada!",null); checkMission(); }
+        else say("El celular ya está más salado que nada... ¡prepárate, que ahí viene!",null);
+      } else { this.checked=true; sfx.splash(); addParticles(sp.x,sp.y,"#fff",6); say(sp.msg,null); }
+    }}));
+    egg(2,208,118,26,30,"🍚 ¡Easter Egg! Una bolsa de arroz para secar el celular… dicen que funciona. A mí no me funcionó 😭📱");
+  }
+  else if(idx===3){
+    missionData={maruchan:false};
+    items.push({id:"maruchan",x:164,y:62,type:"maruchan",taken:false});
+    hazards.push({x:85,y:100,vx:48,minX:45,maxX:195,type:"tio1"},{x:165,y:125,vx:-44,minX:45,maxX:195,type:"tio2"});
+    egg(3,98,44,46,26,"🔊 ¡Easter Egg! Las bocinas retumban… ¡y suena la canción con la que baila el Negrote! 🕺",()=>{discoParty=true});
+  }
+  else if(idx===4){
+    missionData={cafe:false,soda:false};
+    items.push({id:"cafe",x:198,y:56,type:"cafe",taken:false},{id:"soda",x:30,y:56,type:"soda",taken:false});
+    hazards.push({x:75,y:88,vx:36,minX:55,maxX:175,type:"cone"},{x:145,y:118,vx:-36,minX:55,maxX:175,type:"cone"});
+    egg(4,102,26,18,22,"🚪 ¡Easter Egg! La puerta del baño de las 3 AM dice 'OCUPADO'. Jorge no deberia hacer cruising aqui jajaja 😂");
+  }
+  else if(idx===5){
+    missionData={goombas:0,popcorn:false};
+    items.push({id:"popcorn",x:196,y:76,type:"popcorn",taken:false});
+    hazards.push({x:80,y:75,vx:38,minX:30,maxX:175,type:"goomba",hp:1},{x:150,y:115,vx:-38,minX:30,maxX:175,type:"goomba",hp:1});
+    egg(5,104,50,22,24,"🌟 ¡Easter Egg! Una Luma de Mario Galaxy se te pega y dice: '¡Fadashi, ganates!' ✨");
+  }
+  else if(idx===6){
+    missionData={spiders:0};
+    hazards.push({id:"sp1",x:65,y:68,vx:46,minX:25,maxX:180,type:"spider",caught:false},
+                 {id:"sp2",x:145,y:96,vx:-50,minX:25,maxX:180,type:"spider",caught:false},
+                 {id:"sp3",x:95,y:130,vx:44,minX:25,maxX:180,type:"spider",caught:false});
+    egg(6,20,56,34,20,"🚗💙 ¡Easter Egg! Revisaste el carro: 'Modo Pro activado: prometo no enojarme en el carro hoy'",()=>{proMode=true});
+  }
+  updateObjHud();
+}
+
+function discoverEgg(idx,msg){
+  const first=!foundEggs.has(idx); foundEggs.add(idx);
+  if(first) sfx.egg();
+  $("eggsHud").textContent=`⭐ ${foundEggs.size}/7`;
+  if(first){ const e=$("eggsHud"); e.classList.remove("pulse"); void e.offsetWidth; e.classList.add("pulse"); }
+  say(msg,null);
+}
+
+function checkMission(){
+  let done=false;
+  if(lv===0) done=missionData.knocks>=3&&missionData.camote;
+  else if(lv===1) done=missionData.shells>=3;
+  else if(lv===2) done=missionData.phoneFound;
+  else if(lv===3) done=missionData.maruchan;
+  else if(lv===4) done=missionData.cafe&&missionData.soda;
+  else if(lv===5) done=missionData.goombas>=2&&missionData.popcorn;
+  else if(lv===6) done=missionData.spiders>=3;
+  if(done&&!missionDone){
+    missionDone=true; alertT=1.2; grace=Math.max(grace,1.2); flash=.8; heartT=0;
+    sfx.alert(); screenShake();
+    addParticles(P.x+4,P.y+6,"#ffd84d",14);
+    popup={txt:"¡MISIÓN LISTA!",life:1.6};
+    say("✨ ¡Misión lista! 💙 Se dio cuenta... ¡CORRE, que ahora sí te persigue! 🏃💕",null);
+  }
+  updateObjHud();
+}
+
+function updateObjHud(){
+  const o=$("objHud"), s=$("statusHud");
+  if(lv===0) o.textContent=`Puerta:${missionData.knocks}/3 · Camote:${missionData.camote?"✓":"✗"}`;
+  else if(lv===1) o.textContent=`Conchitas: ${missionData.shells}/3`;
+  else if(lv===2) o.textContent=`Celular: ${missionData.phoneFound?"¡Hallado!":"En el mar"}`;
+  else if(lv===3) o.textContent=`Maruchan: ${missionData.maruchan?"¡Lista! 🍜":"Por recoger"}`;
+  else if(lv===4) o.textContent=`Café:${missionData.cafe?"✓":"✗"} · Canada Dry:${missionData.soda?"✓":"✗"}`;
+  else if(lv===5) o.textContent=`Goombas:${missionData.goombas}/2 · Palomitas:${missionData.popcorn?"✓":"✗"}`;
+  else if(lv===6) o.textContent=`Arañitas: ${missionData.spiders}/3`;
+  if(missionDone){ s.textContent="🏃 ¡TE PERSIGUE!"; s.style.color="#ff8fb7"; }
+  else { s.textContent="🔒 Falta misión"; s.style.color="#ffd84d"; }
+}
+
+/* ===== ACCIÓN [A] ===== */
+function doAction(){
+  if(st!=="walk"&&st!=="banner") return;
+  initAudio(); actionAnim=.22;
+  for(const o of interactables){
+    const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    if(Math.hypot((P.x+5)-cx,(P.y+8)-cy)<24){ o.act(); return; }
+  }
+  if(lv===6){
+    for(const h of hazards){
+      if(!h.caught&&Math.hypot((P.x+5)-(h.x+4),(P.y+8)-(h.y+4))<24){
+        h.caught=true; missionData.spiders++; sfx.pick(); addParticles(h.x+4,h.y+4,"#ff5c8a",8);
+        say(`🕷️ ¡Atrapaste una arañita! (${missionData.spiders}/3)`,null); checkMission(); return;
+      }
+    }
+  }
+  sfx.shoot();
+  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir]||[0,1];
+  projectiles.push({x:P.x+5,y:P.y+8,vx:d[0]*135,vy:d[1]*135,life:.48});
+}
+
+/* ===== ESCENARIOS ===== */
 function bg(s){
- if(s=="puebla"){R(0,0,240,160,"#b79f78");for(let j=0;j<20;j++)for(let i=0;i<30;i++)R(i*8+(j%2)*4,j*8,7,7,"#d2bd96");
-  const cs=["#e8806b","#f2c14e","#5fa8d3","#8bc34a","#e8806b"];cs.forEach((q,i)=>{R(i*48,10,48,36,q);R(i*48+8,20,10,12,"#243b55");R(i*48+30,20,10,12,"#243b55");R(i*48,6,48,4,"#fff")});
-  R(96,6,48,40,"#5b3a7a");R(108,24,24,22,"#2b1640");R(112,28,16,18,"#3d2260");T("✦",116,40,"#ffd84d",9);R(100,12,40,8,"#2b1640");T("NAHUALA",102,19,"#ffd84d",5);
-  solids=[[0,0,240,46]]}
- else if(s=="puerto"||s=="puerto2"){const sun=s=="puerto2";R(0,0,240,160,sun?"#e9c08a":"#f1d9a0");R(0,0,240,56,sun?"#3d4f9a":"#2a9fd6");if(sun){R(0,0,240,14,"#ff9a5c");R(0,14,240,8,"#ffc28a");R(100,12,40,10,"#ffe27a")}
-  for(let r=0;r<3;r++)for(let i=0;i<22;i++){const yy=30+r*8+Math.sin(t*2+i*.7+r)*2;R(i*12+(r*5)%8,yy,8,2,"#ffffffcc")}
-  R(0,52,240,4,"#fff");R(0,56,240,3,"#d8bb80");
-  R(206,70,4,26,"#7a4a21");R(196,64,24,6,"#2e8b3a");R(200,58,16,6,"#3fae4d");R(190,70,12,4,"#2e8b3a");R(216,70,12,4,"#2e8b3a");
-  for(let i=0;i<6;i++)R(20+i*37,110+(i%3)*14,3,3,"#fff6");
-  solids=[[0,0,240,52],[204,92,8,6]]}
- else if(s=="xv"){R(0,0,240,160,"#fff");for(let j=0;j<10;j++)for(let i=0;i<15;i++)if((i+j)%2)R(i*16,j*16,16,16,"#f7bcd3");
+ if(s=="puebla"){
+  R(0,0,240,160,"#b79f78");
+  for(let j=0;j<20;j++)for(let i=0;i<30;i++)R(i*8+(j%2)*4,j*8,7,7,"#d2bd96");
+  ["#e8806b","#f2c14e","#5fa8d3","#8bc34a","#e8806b"].forEach((q,i)=>{R(i*48,10,48,36,q);R(i*48+8,20,10,12,"#243b55");R(i*48+30,20,10,12,"#243b55");R(i*48,6,48,4,"#fff")});
+  for(let i=0;i<16;i++){ const wy=2+Math.sin(t*4+i*.8)*1.5; R(i*15+2,wy,10,5,["#ff5c8a","#ffd84d","#4cc9f0","#8bc34a"][i%4]); }
+  R(96,6,48,40,"#5b3a7a");R(108,24,24,22,"#2b1640");R(112,28,16,18,"#3d2260");
+  T("✦",116,40,Math.floor(t*4)%2?"#ffd84d":"#ff9f1c",9);R(100,12,40,8,"#2b1640");T("NAHUALA",102,19,"#ffd84d",5);
+  // ventana con la silueta de la nahuala
+  R(149,15,20,28,"#2b1640");R(151,17,16,24,"#0e0716");
+  R(154,21,10,18,"#000");R(155,19,8,4,"#000");
+  if(Math.floor(t*1.6)%5!=0){ R(156,26,2,2,"#ffd84d");R(161,26,2,2,"#ffd84d"); }
+  solids=[[0,0,240,46]];
+ }
+ else if(s=="puerto"||s=="puerto2"){
+  const sun=s=="puerto2";
+  R(0,0,240,160,sun?"#d8ae78":"#f1d9a0");
+  R(0,0,240,56,sun?"#2c3a7a":"#2a9fd6");
+  if(sun){
+    R(0,0,240,14,"#ff8552");R(0,14,240,8,"#ffb570");
+    R(100,11+Math.sin(t*1.5)*1.5,40,10,"#ffe27a");
+    for(let i=0;i<12;i++) if((Math.floor(t*3)+i)%3) R(15+i*19,3+(i*5)%8,1,1,"#fff");
+  } else {
+    const c1=(t*6)%270-30, c2=((t*4)+120)%270-30;
+    R(c1,8,22,5,"#fff");R(c1+4,5,14,4,"#fff");R(c2,14,18,4,"#fff");
+    const gx=((t*14)%280)-20, gy=20+Math.sin(t*3)*3; R(gx,gy,4,1,"#fff");R(gx+4,gy-1,3,1,"#fff");R(gx+7,gy,4,1,"#fff");
+  }
+  for(let r=0;r<3;r++)for(let i=0;i<22;i++){const yy=30+r*8+Math.sin(t*2.8+i*.7+r)*2.2;R(i*12+(r*5)%8,yy,8,2,"#ffffffcc")}
+  const foam=Math.sin(t*3)*1.5; R(0,51+foam,240,4,"#fff");R(0,55+foam,240,3,"#d8bb80");
+  const sway=Math.sin(t*2.5)*1.5;
+  R(206,70,4,26,"#7a4a21");R(196+sway,64,24,6,"#2e8b3a");R(200+sway,58,16,6,"#3fae4d");R(190+sway,70,12,4,"#2e8b3a");R(216+sway,70,12,4,"#2e8b3a");
+  R(203,69,3,3,"#5c3317");R(210,69,3,3,"#5c3317");
+  if(!sun){
+    // corazón en la arena "Fa + Mar"
+    const rows=["0110110","1111111","1111111","0111110","0011100","0001000"];
+    rows.forEach((row,j)=>[...row].forEach((v,i)=>{ if(v==="1") R(98+i*4,98+j*4,4,4,"#a8864a"); }));
+    T("FA+MAR",98,128,"#8a6a30",4);
+    const wv=Math.max(0,Math.sin(t*1.2)); R(90,126+wv*2,50,1,"#fff9");
+  } else {
+    // bolsita de arroz
+    R(214,128,12,14,"#f5f5f0");R(214,128,12,3,"#ddd");R(215,133,10,5,"#e63946");T("ARROZ",212,148,"#fff",3);
+    R(224,126,1,1,"#fff");
+    // pelícano decorativo
+    const peck=Math.floor(t*3)%2, ox=24;
+    R(ox,130,10,8,"#fff");R(ox+8,126+peck,5,5,"#fff");R(ox+12,128+peck,7,3,"#ff9f1c");R(ox+2,138,2,4,"#ff9f1c");
+  }
+  solids=[[0,0,240,46],[204,92,8,6]];
+ }
+ else if(s=="xv"){
+  R(0,0,240,160,"#fff");
+  const c1=discoParty?["#ffd3e1","#d0f4de","#a9def9","#fcf6bd"][Math.floor(t*8)%4]:"#f7bcd3";
+  for(let j=0;j<10;j++)for(let i=0;i<15;i++)if((i+j)%2)R(i*16,j*16,16,16,c1);
   R(0,0,240,40,"#5a2a6e");T("XV AÑOS",84,22,"#ffd84d",8);
-  [["#e84a7f",20],["#ffd84d",52],["#5fa8d3",188],["#8bc34a",216]].forEach(([q,a],i)=>{R(a,50+Math.sin(t*2+i)*2,10,12,q);R(a+4,62+Math.sin(t*2+i)*2,1,14,"#555")});
-  const hue=["#ff6","#6ff","#f6f"][Math.floor(t*4)%3];R(116,40,8,8,hue);
-  R(60,70,22,16,"#fff");R(60,70,22,3,"#e84a7f");R(60,86,22,3,"#999");R(158,70,22,16,"#fff");R(158,70,22,3,"#e84a7f");R(158,86,22,3,"#999");R(66,64,10,6,"#ffd3e1");R(164,64,10,6,"#ffd3e1");
-  solids=[[0,0,240,40],[60,70,22,18],[158,70,22,18]]}
- else if(s=="carretera"){R(0,0,240,160,"#262638");R(0,0,240,10,"#0b0b1c");for(let i=0;i<14;i++)if((Math.floor(t*3)+i)%4)R(i*18+5,3+(i*7)%5,1,1,"#fff");
-  R(0,10,240,36,"#3e5c76");R(60,16,120,30,"#4d7090");R(70,22,18,14,"#ffe27a");R(150,22,18,14,"#ffe27a");R(100,24,40,22,"#ffe27a");R(112,30,16,16,"#1a2a3a");R(70,10,100,8,"#d62839");T("TIENDA 24H",78,17,"#fff",5);
-  for(let i=0;i<8;i++)R(i*32+4,112,18,3,"#ffd84d");R(0,46,240,3,"#888");
-  R(200,52,6,8,"#fff");R(201,50,4,2,"#fff");R(24,52,6,10,"#2a9d8f");
-  solids=[[0,0,240,48]]}
- else{const m=s=="cine1";R(0,0,240,160,m?"#7a1f2b":"#1d3557");for(let j=0;j<10;j++)for(let i=0;i<15;i++)if((i*3+j*2)%5==0)R(i*16+4,j*16+4,4,4,m?"#a63446":"#3a5f8f");
+  if(discoParty){ const lx=120+Math.sin(t*5)*90; R(lx,42,4,118,"#ff6fa344");R(240-lx,42,4,118,"#4cc9f044"); }
+  [["#e84a7f",20],["#ffd84d",52],["#5fa8d3",188],["#8bc34a",216]].forEach(([q,a],i)=>{R(a,50+Math.sin(t*2.5+i)*2,10,12,q);R(a+4,62+Math.sin(t*2.5+i)*2,1,14,"#555")});
+  // bocinas del sonidero
+  const pu=discoParty?Math.abs(Math.sin(t*12))*2:Math.abs(Math.sin(t*3))*.6;
+  [100,128].forEach(sx=>{ R(sx,44,16,24,"#1a1a1a");R(sx+1,45,14,22,"#2a2a2a");
+    R(sx+4-pu/2,48-pu/2,8+pu,8+pu,"#555");R(sx+6,50,4,4,"#888");
+    R(sx+3-pu/2,58-pu/2,10+pu,8+pu,"#444");R(sx+6,61,4,3,"#777"); });
+  T("EL NEGROTE",98,76,"#5a2a6e",4);
+  R(60,70,22,16,"#fff");R(60,70,22,3,"#e84a7f");R(60,86,22,3,"#999");
+  R(158,70,22,16,"#fff");R(158,70,22,3,"#e84a7f");R(158,86,22,3,"#999");
+  R(66,64,10,6,"#ffd3e1");
+  solids=[[0,0,240,40],[60,70,22,18],[158,70,22,18]];
+ }
+ else if(s=="carretera"){
+  R(0,0,240,160,"#262638");R(0,0,240,10,"#0b0b1c");
+  for(let i=0;i<14;i++)if((Math.floor(t*3)+i)%4)R(i*18+5,3+(i*7)%5,1,1,"#fff");
+  R(0,10,240,36,"#3e5c76");R(60,16,120,30,"#4d7090");
+  R(68,22,18,14,"#ffe27a");R(152,22,18,14,"#ffe27a");R(96,24,48,22,"#ffe27a");
+  R(105,28,12,18,"#2b2d42");T("WC",106,36,"#fff",4);
+  if(Math.floor(t*2)%2) R(109,24,4,2,"#ff3d3d");
+  R(124,28,14,18,"#1a2a3a");
+  R(70,10,100,8,Math.floor(t*3)%2?"#d62839":"#ff4d6d");T("TIENDA 24H",78,17,"#fff",5);
+  for(let i=0;i<8;i++)R(((i*32+4)-(t*20)%32)|0,116,18,3,"#ffd84d");
+  R(0,46,240,3,"#888");
+  const carX=((t*85)%340)-60;
+  R(carX,146,20,7,"#e63946");R(carX+18,148,18,4,"#fff59d44");R(carX+3,144,12,3,"#b82833");
+  solids=[[0,0,240,48]];
+ }
+ else {
+  const m=s=="cine1";
+  R(0,0,240,160,m?"#7a1f2b":"#1d3557");
+  for(let j=0;j<10;j++)for(let i=0;i<15;i++)if((i*3+j*2)%5==0)R(i*16+4,j*16+4,4,4,m?"#a63446":"#3a5f8f");
   R(0,0,240,46,"#14101f");R(0,40,240,6,"#ffd84d");
-  if(m){R(40,6,34,32,"#e63946");R(48,12,18,6,"#fff");R(50,20,14,10,"#f4c7a0");R(50,26,14,3,"#333");T("MARIO",43,36,"#fff",4);R(160,6,34,32,"#2a9d8f");R(168,14,18,16,"#ffd84d")}
-  else{R(40,6,34,32,"#c1121f");for(let k=0;k<5;k++){x.fillStyle="#111";x.fillRect(57,22,1,1);x.beginPath();x.strokeStyle="#111";x.lineWidth=1;x.moveTo(57,22);x.lineTo(42+k*7,6+(k%2)*30);x.stroke()}R(52,18,10,8,"#1d3d8f");T("SPIDER",42,36,"#fff",4);R(160,6,34,32,"#264653");R(168,14,18,16,"#e9c46a")}
+  for(let i=0;i<24;i++) if((i+Math.floor(t*5))%2) R(i*10+3,42,3,2,"#fff");
+  if(m){
+    R(40,6,34,32,"#e63946");R(48,12,18,6,"#fff");R(50,20,14,10,"#f4c7a0");R(50,26,14,3,"#333");T("MARIO",43,36,"#fff",4);
+    R(164,18,24,28,"#2a9d3f");R(161,14,30,6,"#38b000");R(166,16,4,26,"#70e000");
+  } else {
+    R(40,6,34,32,"#c1121f");
+    x.strokeStyle="#111";x.lineWidth=1;
+    for(let k=0;k<5;k++){x.beginPath();x.moveTo(57,22);x.lineTo(42+k*7,6+(k%2)*30);x.stroke()}
+    R(52,18,10,8,"#1d3d8f");T("SPIDER",42,36,"#fff",4);
+    R(160,6,34,32,"#264653");R(168,14,18,16,"#e9c46a");
+    R(20,56,34,14,"#2f6fdb");R(25,50,22,7,"#4cc9f0");R(24,69,6,5,"#111");R(44,69,6,5,"#111");
+    R(21,61,3,3,Math.floor(t*3)%2?"#ffd84d":"#fff59d");
+  }
   R(190,50,32,22,"#d62839");for(let i=0;i<4;i++)R(190+i*8,50,4,22,"#fff");R(190,46,32,4,"#ffd84d");
-  solids=[[0,0,240,46],[188,46,36,28]]}
+  solids=m?[[0,0,240,46],[188,46,36,28]]:[[0,0,240,46],[188,46,36,28],[18,54,38,18]];
+ }
 }
-/* ===== personajes ===== */
-function person(px,py,him,dir,fr){
- const hair=him?"#1a1a1a":"#5a2d0c",shirt=him?"#2f6fdb":"#ff6fa3",leg=him?"#2a2f55":"#f4c7a0",b=(Math.floor(fr*8)%2)*1;
- R(px+1,py+13,6,2,"#0004");
- R(px+1,py+10,2,3+b,leg);R(px+5,py+10,2,3+(1-b),leg);
- R(px,py+5,8,6,shirt);if(!him){R(px-1,py+9,10,3,shirt)}
- R(px+1,py,6,6,"#f4c7a0");R(px,py-1,8,3,hair);if(!him||true){if(!him){R(px-1,py+1,2,7,hair);R(px+7,py+1,2,7,hair)}}
- if(dir!="up"){R(px+2,py+3,1,1,"#222");R(px+5,py+3,1,1,"#222")}
+
+/* ===== OBJETOS ===== */
+function drawLuma(){
+  const bob=Math.sin(t*3)*3, lx=108, ly=54+bob, found=foundEggs.has(5);
+  const body=found?"#9be7ff":"#ffe27a";
+  R(lx+6,ly,6,3,body);R(lx+3,ly+3,12,6,body);R(lx,ly+6,18,6,body);R(lx+3,ly+12,12,4,body);
+  R(lx+6,ly+10,6,4,"#fff6");
+  R(lx+5,ly+6,2,3,"#222");R(lx+11,ly+6,2,3,"#222");
+  R(lx-3,ly+8,3,2,body);R(lx+18,ly+8,3,2,body);
+  if(Math.floor(t*4)%2) R(lx+9,ly-4,1,3,"#fff");
 }
-function hit(a,b){return solids.some(s=>a<s[0]+s[2]&&a+6>s[0]&&b<s[1]+s[3]&&b+4>s[1])}
-let dir="down",fr=0,efr=0,edir="down";
-function move(o,dx,dy){let nx=o.x+dx,ny=o.y+dy;
- if(!hit(nx+1,o.y+9)&&nx>0&&nx<232)o.x=nx;if(!hit(o.x+1,ny+9)&&ny>0&&ny<146)o.y=ny}
-/* ===== diálogo ===== */
+
+function drawWorldObjects(){
+  if(lv===5) drawLuma();
+  interactables.forEach(o=>{
+    if(o.ripple){
+      const pulse=Math.sin(t*5+o.x)*2, col=o.checked?"#ffffff55":"#72efdd";
+      R(o.x+2-pulse,o.y+4,12,2,col);R(o.x+4,o.y+2-pulse,8,2,col);
+      if(!o.checked&&Math.floor(t*4+o.x)%2) R(o.x+7,o.y+3,2,2,"#ffd84d");
+    }
+    if(o.egg!==undefined&&!foundEggs.has(o.egg)&&Math.floor(t*2+o.egg*1.7)%4===0){
+      const sx=o.x+o.w-2,sy=o.y+2; R(sx,sy-2,1,5,"#fff");R(sx-2,sy,5,1,"#fff");
+    }
+    const dist=Math.hypot((P.x+5)-(o.x+o.w/2),(P.y+8)-(o.y+o.h/2));
+    if(dist<24&&(st==="walk"||st==="banner")){ R(o.x+o.w/2-5,o.y-9,10,8,"#000c"); T("A",o.x+o.w/2-3,o.y-2+Math.sin(t*8),"#ffd84d",6); }
+  });
+  items.forEach(it=>{
+    if(it.taken) return;
+    const bob=Math.sin(t*5+it.x)*1.5;
+    R(it.x+1,it.y+12,8,2,"#0004");
+    if(it.type==="camote"){R(it.x,it.y+bob,10,6,"#8338ec");R(it.x+2,it.y+1+bob,6,3,"#ff006e")}
+    else if(it.type==="shell"){R(it.x,it.y+bob,8,7,"#ffafcc");R(it.x+2,it.y+1+bob,4,4,"#fff")}
+    else if(it.type==="maruchan"){R(it.x,it.y+bob,10,10,"#fff");R(it.x,it.y+3+bob,10,3,"#e63946");R(it.x+2,it.y-2+bob,6,2,"#ffd84d")}
+    else if(it.type==="cafe"){R(it.x,it.y+bob,8,9,"#6f4e37");R(it.x-1,it.y-1+bob,10,2,"#fff");if(Math.floor(t*3)%2)R(it.x+3,it.y-4+bob,1,2,"#fff9")}
+    else if(it.type==="soda"){R(it.x,it.y+bob,7,10,"#2a9d8f");R(it.x+1,it.y+3+bob,5,4,"#e63946")}
+    else if(it.type==="popcorn"){R(it.x,it.y+3+bob,10,9,"#e63946");R(it.x+3,it.y+3+bob,2,9,"#fff");R(it.x+7,it.y+3+bob,2,9,"#fff");R(it.x+1,it.y+bob,8,4,"#ffd84d")}
+    if(Math.floor(t*3+it.x)%5===0){ R(it.x+10,it.y-2,1,3,"#fff");R(it.x+9,it.y-1,3,1,"#fff"); }
+  });
+  hazards.forEach(h=>{
+    if((h.hp!==undefined&&h.hp<=0)||h.caught) return;
+    const step=Math.floor(t*8)%2;
+    R(h.x,h.y+10,10,2,"#0004");
+    if(h.type==="crab"){R(h.x,h.y+2,10,6,"#e63946");R(h.x-2,h.y+step,3,3,"#e63946");R(h.x+9,h.y+(1-step),3,3,"#e63946");R(h.x+2,h.y+3,1,1,"#fff");R(h.x+7,h.y+3,1,1,"#fff")}
+    else if(h.type==="tio1"||h.type==="tio2"){R(h.x+1,h.y,6,5,"#f4c7a0");R(h.x,h.y+5,8,7,h.type==="tio1"?"#3a86ff":"#8338ec");R(h.x-2,h.y+3+step*2,2,4,"#f4c7a0");R(h.x+8,h.y+5-step*2,2,4,"#f4c7a0")}
+    else if(h.type==="cone"){R(h.x+1,h.y+6,8,3,"#ff7b00");R(h.x+2,h.y+3,6,3,"#fff");R(h.x+3,h.y,4,3,"#ff7b00")}
+    else if(h.type==="goomba"){R(h.x,h.y,10,7,"#8d5524");R(h.x+2,h.y+3,2,2,"#fff");R(h.x+6,h.y+3,2,2,"#fff");R(h.x+1+step,h.y+7,3,3,"#222");R(h.x+6-step,h.y+7,3,3,"#222")}
+    else if(h.type==="spider"){R(h.x+2,h.y+2,6,5,"#111");R(h.x+3,h.y+3,1,1,"#e63946");R(h.x+6,h.y+3,1,1,"#e63946");R(h.x,h.y+1+step,2,4,"#111");R(h.x+8,h.y+2-step,2,4,"#111")}
+  });
+  projectiles.forEach(p=>{ R(p.x-2,p.y-2,4,4,"#ffd84d");R(p.x-1,p.y-1,2,2,"#fff"); });
+  particles.forEach(pt=>{ x.globalAlpha=Math.min(1,pt.life*3); R(pt.x,pt.y,2,2,pt.col); x.globalAlpha=1; });
+}
+
+/* ===== PERSONAJES ===== */
+function person(px,py,him,dr,f,isMoving=false){
+ const hair=him?"#18181f":"#5a2d0c", shirt=him?"#2f6fdb":"#ff6fa3", shade=him?"#1e4fa3":"#d9487e";
+ const legCol=him?"#23284a":"#f4c7a0", shoe=him?"#fff":"#ff8fb7";
+ const wc=isMoving?Math.floor(f*10)%4:0;
+ const bobY=isMoving?(wc===1||wc===3?-1:0):Math.floor(Math.sin(t*3)*.6);
+ const legL=wc===1?-1:(wc===3?1:0), legR=wc===3?-1:(wc===1?1:0), arm=wc===1?1:(wc===3?-1:0);
+ const blink=Math.floor(t*2.5+(him?1.3:0))%9===0&&(t%.4)<.12;
+ R(px+1,py+14,8,2,"#0005");
+ R(px+2,py+11+legL,2,3,legCol);R(px+6,py+11+legR,2,3,legCol);
+ R(px+2,py+13+legL,2,1,shoe);R(px+6,py+13+legR,2,1,shoe);
+ if(!him){ const hs=isMoving?(wc%2?1:-1):0; R(px-1+hs,py+3+bobY,12,8,hair); }
+ R(px+1,py+6+bobY,8,5,shirt);R(px+2,py+10+bobY,6,1,shade);
+ if(!him){R(px,py+9+bobY,10,3,shirt);R(px+4,py+7+bobY,2,2,"#ffd3e1")} else R(px+4,py+6+bobY,2,2,"#72efdd");
+ const act=(!him&&actionAnim>0)?-3:0;
+ R(px-1,py+6+bobY+arm,2,4,"#f4c7a0");R(px+9,py+6+bobY-arm+act,2,4,"#f4c7a0");
+ R(px+1,py+bobY,8,6,"#f4c7a0");R(px+2,py+4+bobY,1,1,"#ff8fa3");R(px+7,py+4+bobY,1,1,"#ff8fa3");
+ R(px+1,py-1+bobY,8,3,hair);
+ if(!him){R(px,py+1+bobY,2,7,hair);R(px+8,py+1+bobY,2,7,hair);R(px+7,py-1+bobY,3,2,"#ff4d8d")}
+ else{R(px+2,py-2+bobY,3,1,hair);R(px+6,py-2+bobY,2,1,hair)}
+ if(dr!="up"){
+   const es=dr==="left"?-1:(dr==="right"?1:0);
+   if(blink){R(px+2+es,py+3+bobY,2,1,"#5a2d0c");R(px+6+es,py+3+bobY,2,1,"#5a2d0c")}
+   else{R(px+3+es,py+2+bobY,1,2,"#1a1a1a");R(px+6+es,py+2+bobY,1,2,"#1a1a1a")}
+ }
+ if(proMode&&him) R(px+2,py+2+bobY,6,2,"#111");
+}
+
+function hit(a,b){ return solids.some(s=>a<s[0]+s[2]&&a+8>s[0]&&b<s[1]+s[3]&&b+5>s[1]); }
+function move(o,dx,dy){
+  const nx=o.x+dx, ny=o.y+dy;
+  if(!hit(nx+1,o.y+10)&&nx>2&&nx<228) o.x=nx;
+  if(!hit(o.x+1,ny+10)&&ny>2&&ny<143) o.y=ny;
+}
+
+/* ===== DIÁLOGO ===== */
 let ty=null;
-function say(s,cb,opts){clearInterval(ty);$("opts").innerHTML="";const el=$("txt");el.textContent="";let i=0;
- ty=setInterval(()=>{el.textContent=s.slice(0,++i);if(i>=s.length){clearInterval(ty);if(opts)opts();else if(cb){const b=document.createElement("button");b.textContent="▶ Continuar";b.onclick=cb;$("opts").appendChild(b);b.focus({preventScroll:true})}}},18)}
+function say(s,cb,opts){
+  clearInterval(ty); $("opts").innerHTML="";
+  const el=$("txt"); el.textContent=""; let i=0;
+  ty=setInterval(()=>{
+    el.textContent=s.slice(0,++i);
+    if(i>=s.length){
+      clearInterval(ty);
+      if(opts) opts();
+      else if(cb){ const b=document.createElement("button"); b.textContent="▶ Continuar"; b.onclick=cb; $("opts").appendChild(b); b.focus({preventScroll:true}); }
+    }
+  },15);
+}
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
-function ask(){const d=L[lv];st="dialog";
- say("💙 "+d.q,null,()=>{shuffle([{t:d.a,c:1},...d.w.map(t=>({t,c:0}))]).forEach((o,i)=>{const b=document.createElement("button");b.textContent=(i+1)+". "+o.t;b.onclick=()=>answer(o.c);$("opts").appendChild(b)})})}
-function answer(ok){const d=L[lv];$("opts").innerHTML="";
- if(ok){hearts(16);gifts.push(d.g);say(d.ok+" 🎁 ¡Recibiste un regalo! "+d.g,()=>nextLevel())}
- else{lives--;hud();if(lives<=0){say("💔 "+d.no,()=>lose());return}
-  say("💔 "+d.no+" Respira, mi vida, te dejo intentarlo otra vez.",()=>{E.x=205;E.y=125;P.x=40;P.y=125;grace=1.5;st="walk";say("Aléjate si quieres… pero sé que me dejarás alcanzarte. 💕",null)})}}
-function nextLevel(){fadeDir=1;fadeCb=()=>{lv++;if(lv>=L.length){win();return}loadLevel();fadeDir=-1};st="fade"}
-function loadLevel(){P.x=40;P.y=125;E.x=205;E.y=125;bannerT=2;st="banner";$("lvl").textContent="Nivel "+(lv+1)+"/"+L.length+" · "+L[lv].n;bg(L[lv].s);say("Muévete… alguien viene detrás de ti. 💕",null)}
-function hud(){$("hp").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives)}
-function hearts(n,e){for(let k=0;k<n;k++){const h=document.createElement("div");h.className="heart";h.textContent=e||"💖";h.style.left=Math.random()*100+"vw";h.style.fontSize=16+Math.random()*20+"px";h.style.animationDuration=3+Math.random()*3+"s";h.style.animationDelay=Math.random()*1.5+"s";document.body.appendChild(h);setTimeout(()=>h.remove(),7500)}}
-function lose(){hearts(40,"🌹");const o=$("end");o.hidden=false;o.innerHTML=`<div style="font-size:34px">🌹🤗</div><h1>Game over…</h1><p>…pero perder contigo también es ganar.</p><p>Premio de consolación: un abrazo larguísimo, y un café con Canada Dry cuando quieras.</p><button class="btn" id="rt">↻ Reintentar</button>`;$("rt").onclick=()=>{o.hidden=true;lives=3;hud();loadLevel()}}
-function win(){st="end";fade=0;fadeDir=0;hearts(60);const o=$("end");o.hidden=false;
- o.innerHTML=`<div style="font-size:32px">🏆💖</div><h1>¡Lo lograste!</h1><p>Tus regalos:</p><ul>${gifts.map(g=>"<li>🎁 "+g+"</li>").join("")}</ul><p>Feliz año y 4 meses, mi vida ${NOMBRE}. Gracias por cada lugar, cada madrugada y cada película. Te amo demasiado. 💕</p><button class="btn" id="rp">↻ Jugar otra vez</button>`;
- $("rp").onclick=()=>{o.hidden=true;lv=0;lives=3;gifts=[];hud();loadLevel()}}
-/* ===== bucle ===== */
+
+function ask(){
+  const d=L[lv]; st="dialog";
+  say("💙 "+d.q,null,()=>{
+    shuffle([{t:d.a,c:1},...d.w.map(t=>({t,c:0}))]).forEach((o,i)=>{
+      const b=document.createElement("button"); b.textContent=(i+1)+". "+o.t; b.onclick=()=>answer(o.c); $("opts").appendChild(b);
+    });
+  });
+}
+
+function answer(ok){
+  const d=L[lv]; $("opts").innerHTML="";
+  if(ok){ sfx.win(); hearts(16); gifts.push(d.g); say(d.ok+" 🎁 ¡Recibiste un regalo! "+d.g,()=>nextLevel()); }
+  else {
+    sfx.hit(); lives--; hud();
+    if(lives<=0){ say("💔 "+d.no,()=>lose()); return; }
+    say("💔 "+d.no+" Respira, mi vida, te dejo intentarlo otra vez.",()=>{
+      E.x=205;E.y=125;P.x=40;P.y=125; grace=1.8; st="walk";
+      say("Corre si quieres… pero sé que me dejarás alcanzarte. 💕",null);
+    });
+  }
+}
+
+function nextLevel(){
+  fadeDir=1;
+  fadeCb=()=>{ lv++; if(lv>=L.length){ win(); return; } loadLevel(); fadeDir=-1; };
+  st="fade";
+}
+
+function loadLevel(){
+  P.x=40;P.y=125;E.x=205;E.y=125; edir="left";
+  bannerT=1.8; grace=1.2; st="banner";
+  $("lvl").textContent="Nivel "+(lv+1)+"/"+L.length+" · "+L[lv].n;
+  bg(L[lv].s); setupLevel(lv);
+  say(L[lv].hint,null);
+}
+
+function hud(){
+  $("hp").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+  $("eggsHud").textContent=`⭐ ${foundEggs.size}/7`;
+}
+
+function hearts(n,e){
+  for(let k=0;k<n;k++){
+    const h=document.createElement("div"); h.className="heart"; h.textContent=e||"💖";
+    h.style.left=Math.random()*100+"vw"; h.style.fontSize=(16+Math.random()*20)+"px";
+    h.style.animationDuration=(3+Math.random()*3)+"s"; h.style.animationDelay=(Math.random()*1.5)+"s";
+    document.body.appendChild(h); setTimeout(()=>h.remove(),7500);
+  }
+}
+
+function lose(){
+  hearts(40,"🌹");
+  const o=$("end"); o.hidden=false;
+  o.innerHTML=`<div style="font-size:32px">🌹🤗</div><h1>Game over…</h1><p>…pero perder contigo también es ganar.</p><p>Premio de consolación: un abrazo larguísimo, y un café con Canada Dry cuando quieras.</p><button class="btn" id="rt">↻ Reintentar</button>`;
+  $("rt").onclick=()=>{ o.hidden=true; lives=3; hud(); loadLevel(); };
+}
+
+function win(){
+  st="end"; fade=0; fadeDir=0; sfx.win(); hearts(60);
+  const o=$("end"); o.hidden=false;
+  const eggList=`<p style="color:#ffd84d">⭐ Easter Eggs (${foundEggs.size}/7)${foundEggs.size?": "+[...foundEggs].map(i=>L[i].eggName).join(" · "):""}</p>`;
+  o.innerHTML=`<div style="font-size:28px">🏆💖</div><h1>¡Lo lograste!</h1>${eggList}<p>Tus regalos:</p><ul>${gifts.map(g=>"<li>🎁 "+g+"</li>").join("")}</ul><p>Feliz año y 4 meses, mi vida ${NOMBRE}. Gracias por cada lugar, cada madrugada y cada película. Te amo demasiado. 💕</p><button class="btn" id="rp">↻ Jugar otra vez</button>`;
+  $("rp").onclick=()=>{ o.hidden=true; lv=0; lives=3; gifts=[]; foundEggs.clear(); hud(); loadLevel(); };
+}
+
+/* ===== BUCLE ===== */
 let last=0;
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
- bg(L[Math.min(lv,L.length-1)].s);
- if(st=="walk"||st=="banner"){
-  let dx=0,dy=0;if(keys.left)dx--;if(keys.right)dx++;if(keys.up)dy--;if(keys.down)dy++;
-  if(dx||dy){const n=Math.hypot(dx,dy);move(P,dx/n*58*dt,dy/n*58*dt);fr+=dt;dir=dy<0?"up":dy>0?"down":dir}
-  if(st=="banner"){bannerT-=dt;if(bannerT<=0)st="walk"}
-  else{grace=Math.max(0,grace-dt);if(!grace){const ex=P.x-E.x,ey=P.y-E.y,d=Math.hypot(ex,ey)||1,sp=34+lv*3;move(E,ex/d*sp*dt,ey/d*sp*dt);efr+=dt;edir=ey<0?"up":"down";
-   if(d<10){st="dialog";ask()}}}}
- const ents=[[P,0],[E,1]].sort((a,b)=>a[0].y-b[0].y);
- ents.forEach(([o,h])=>person(o.x,o.y,h,h?edir:dir,h?efr:fr));
- if(st=="walk"||st=="banner"){const d=Math.hypot(P.x-E.x,P.y-E.y);if(d<60)T("♥",E.x+1,E.y-4-Math.sin(t*8)*2,"#ff5c8a",9)}
- if(st=="dialog"&&Math.hypot(P.x-E.x,P.y-E.y)<14)T("♥",(P.x+E.x)/2+1,Math.min(P.y,E.y)-6-Math.sin(t*8)*2,"#ff5c8a",10);
- if(st=="banner"&&L[lv]){R(0,66,240,26,"#000a");T("NIVEL "+(lv+1),90,78,"#ffd84d",7);T(L[lv].n.toUpperCase(),Math.max(6,120-L[lv].n.length*3.5),88,"#fff",6)}
- fade+=fadeDir*dt*1.6;if(fadeDir&&(fade>=1||fade<=0)){fade=Math.min(1,Math.max(0,fade));if(fadeDir==1&&fadeCb){const f=fadeCb;fadeCb=null;f()}else if(fadeDir==-1){fadeDir=0}if(fadeDir==1&&!fadeCb)fadeDir=0}
- if(fade>0){x.globalAlpha=fade;R(0,0,240,160,"#000");x.globalAlpha=1}
- requestAnimationFrame(frame)}
-/* ===== controles ===== */
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0); last=ts; t+=dt;
+  hintCooldown=Math.max(0,hintCooldown-dt); actionAnim=Math.max(0,actionAnim-dt);
+  flash=Math.max(0,flash-dt*1.6); alertT=Math.max(0,alertT-dt);
+  pMoving=false; eMoving=false;
+
+  bg(L[Math.min(lv,L.length-1)].s);
+
+  if(st=="walk"||st=="banner"){
+    let dx=joyVec.x, dy=joyVec.y;
+    if(keys.left) dx-=1; if(keys.right) dx+=1; if(keys.up) dy-=1; if(keys.down) dy+=1;
+    const mag=Math.hypot(dx,dy);
+    if(mag>.12){
+      pMoving=true;
+      const cm=Math.min(1,mag), vx=dx/mag*cm, vy=dy/mag*cm;
+      move(P,vx*64*dt,vy*64*dt); fr+=dt*(.6+cm*.6);
+      if(Math.abs(vx)>Math.abs(vy)) dir=vx<0?"left":"right"; else dir=vy<0?"up":"down";
+      dustTimer-=dt;
+      if(dustTimer<=0){ dustTimer=.18; particles.push({x:P.x+4,y:P.y+14,vx:-vx*10+(Math.random()-.5)*8,vy:-4,life:.28,col:"#ffffff88"}); }
+    }
+
+    items.forEach(it=>{
+      if(!it.taken&&Math.hypot((P.x+5)-(it.x+4),(P.y+8)-(it.y+4))<13){
+        it.taken=true; sfx.pick(); addParticles(it.x+4,it.y+4,"#ffd84d",10);
+        if(it.type==="camote"){missionData.camote=true;say("🍠 ¡Recogiste un camote poblano delicioso!",null)}
+        else if(it.type==="shell"){missionData.shells++;say(`🐚 ¡Conchita encontrada! (${missionData.shells}/3)`,null)}
+        else if(it.type==="maruchan"){missionData.maruchan=true;discoParty=true;say("🍜 ¡Agarraste la Maruchan! Ahora sí a bailar en la pista 💃🕺",null)}
+        else if(it.type==="cafe"){missionData.cafe=true;say("☕ ¡Café calentito listo!",null)}
+        else if(it.type==="soda"){missionData.soda=true;say("🥤 ¡Canada Dry bien frío listo!",null)}
+        else if(it.type==="popcorn"){missionData.popcorn=true;say("🍿 ¡Palomitas grandes listas!",null)}
+        checkMission();
+      }
+    });
+
+    hazards.forEach(h=>{
+      if((h.hp!==undefined&&h.hp<=0)||h.caught) return;
+      h.x+=h.vx*dt; if(h.x<h.minX||h.x>h.maxX) h.vx*=-1;
+      if(Math.hypot((P.x+5)-(h.x+4),(P.y+8)-(h.y+4))<11){
+        if(h.type==="spider"){
+          h.caught=true; missionData.spiders++; sfx.pick(); addParticles(h.x+4,h.y+4,"#ff5c8a",8);
+          say(`🕷️ ¡Atrapaste una arañita! (${missionData.spiders}/3)`,null); checkMission();
+        } else {
+          sfx.hit(); screenShake(); P.y=Math.min(142,P.y+12);
+          if(h.type==="crab") say("🦀 ¡Auch! Un cangrejito te pellizcó el dedo del pie.",null);
+          else if(h.type.startsWith("tio")) say("🕺 ¡Cuidado! Casi te tumban los bailarines sacando los pasos.",null);
+          else if(h.type==="cone") say("🚧 ¡Ups! Esquiva los conos en la carretera.",null);
+          else if(h.type==="goomba") say("🍄 ¡Un Goomba! Lánzale una estrellita con el botón [A].",null);
+        }
+      }
+    });
+
+    projectiles.forEach(p=>{
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
+      hazards.forEach(h=>{
+        if(h.type==="goomba"&&h.hp>0&&Math.hypot(p.x-(h.x+5),p.y-(h.y+5))<11){
+          h.hp=0; p.life=0; missionData.goombas++; sfx.boom(); addParticles(h.x+5,h.y+5,"#ffd84d",12);
+          say(`💥 ¡Venciste a un Goomba! (${missionData.goombas}/2)`,null); checkMission();
+        }
+      });
+    });
+    projectiles=projectiles.filter(p=>p.life>0);
+
+    if(st=="banner"){ bannerT-=dt; if(bannerT<=0) st="walk"; }
+
+    // ÉL: espera quieto hasta que termines la misión; luego te persigue
+    const ex=P.x-E.x, ey=P.y-E.y, d=Math.hypot(ex,ey)||1;
+    if(Math.abs(ex)>Math.abs(ey)) edir=ex<0?"left":"right"; else edir=ey<0?"up":"down";
+    if(!missionDone){
+      if(st=="walk"&&d<16&&hintCooldown<=0){
+        hintCooldown=3; sfx.pick();
+        say("💙 Todavía no, mi vida… primero termina tu misión. "+L[lv].hint,null);
+      }
+    } else if(st=="walk"){
+      grace=Math.max(0,grace-dt);
+      if(!grace){
+        const sp=42+lv*3;
+        move(E,ex/d*sp*dt,ey/d*sp*dt); eMoving=true; efr+=dt*1.4;
+        heartT-=dt;
+        if(heartT<=0){ heartT=.14; particles.push({x:E.x+4,y:E.y+4,vx:(Math.random()-.5)*10,vy:-14,life:.5,col:"#ff5c8acc"}); }
+        if(d<11){ st="dialog"; ask(); }
+      }
+    }
+  }
+
+  particles.forEach(pt=>{ pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.life-=dt; });
+  particles=particles.filter(pt=>pt.life>0);
+
+  drawWorldObjects();
+
+  // partículas ambientales
+  amb.forEach(a=>{
+    a.x+=Math.sin(t+a.p)*8*dt; a.y+=Math.cos(t*.7+a.p)*5*dt;
+    if(a.x<0)a.x=240; if(a.x>240)a.x=0; if(a.y<50)a.y=50; if(a.y>155)a.y=155;
+    if(Math.floor(t*3+a.p)%4) R(a.x,a.y,1.5,1.5,a.night?"#ffe27a":"#ffffff66");
+  });
+
+  const jump=alertT>0?Math.abs(Math.sin(t*14))*3:0;
+  [[P,0],[E,1]].sort((a,b)=>a[0].y-b[0].y).forEach(([o,h])=>person(o.x,o.y-(h?jump:0),h,h?edir:dir,h?efr:fr,h?eMoving:pMoving));
+
+  if(st=="walk"||st=="banner"){
+    const d=Math.hypot(P.x-E.x,P.y-E.y);
+    if(!missionDone) T(Math.floor(t*1.5)%2?"...":"♥",E.x-1,E.y-5-Math.sin(t*3)*1.5,"#fff",6);
+    else if(alertT>0) T("!",E.x+3+(Math.random()-.5)*2,E.y-6,"#ff3d6e",12);
+    else if(d<68) T("♥",E.x+2,E.y-4-Math.sin(t*8)*2,"#ff5c8a",9);
+  }
+  if(st=="dialog"&&Math.hypot(P.x-E.x,P.y-E.y)<18) T("♥",(P.x+E.x)/2+2,Math.min(P.y,E.y)-6-Math.sin(t*8)*2,"#ff5c8a",10);
+
+  if(st=="banner"&&L[lv]){
+    const sx=(1-Math.min(1,(1.8-bannerT)*4))*-240+(1-Math.min(1,bannerT*4))*240;
+    R(sx,66,240,26,"#000b");
+    T("NIVEL "+(lv+1),90+sx,78,"#ffd84d",7);
+    T(L[lv].n.toUpperCase(),Math.max(6,120-L[lv].n.length*3.5)+sx,88,"#fff",6);
+  }
+
+  if(popup){
+    popup.life-=dt;
+    if(popup.life<=0) popup=null;
+    else { const k=Math.min(1,popup.life*2), yy=60-(1.6-popup.life)*10;
+      x.globalAlpha=k; R(60,yy-9,120,13,"#000c"); T(popup.txt,120-popup.txt.length*3.5,yy,"#ffd84d",7); x.globalAlpha=1; }
+  }
+
+  if(flash>0){ x.globalAlpha=flash*.55; R(0,0,240,160,"#fff"); x.globalAlpha=1; }
+
+  fade+=fadeDir*dt*1.6;
+  if(fadeDir&&(fade>=1||fade<=0)){
+    fade=Math.min(1,Math.max(0,fade));
+    if(fadeDir==1&&fadeCb){ const f=fadeCb; fadeCb=null; f(); }
+    else if(fadeDir==-1) fadeDir=0;
+    if(fadeDir==1&&!fadeCb) fadeDir=0;
+  }
+  if(fade>0){ x.globalAlpha=fade; R(0,0,240,160,"#000"); x.globalAlpha=1; }
+
+  requestAnimationFrame(frame);
+}
+
+/* ===== CONTROLES ===== */
 const map={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
-addEventListener("keydown",e=>{if(map[e.key]){keys[map[e.key]]=1;if(st!="title")e.preventDefault()}
- if(st=="dialog"&&"123".includes(e.key)){const b=$("opts").querySelectorAll("button")[+e.key-1];if(b&&b.textContent.match(/^\d/))b.click()}});
-addEventListener("keyup",e=>{if(map[e.key])keys[map[e.key]]=0});
-document.querySelectorAll("#pad button").forEach(b=>{const k=b.dataset.k;
- b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=1});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
-c.addEventListener("pointermove",e=>{if(e.buttons){const r=c.getBoundingClientRect(),tx=(e.clientX-r.left)/r.width*240,ty2=(e.clientY-r.top)/r.height*160;
- keys.left=tx<P.x+4-4;keys.right=tx>P.x+4+4;keys.up=ty2<P.y+8-4;keys.down=ty2>P.y+8+4}});
-c.addEventListener("pointerup",()=>{keys.left=keys.right=keys.up=keys.down=0});
-$("mute").onclick=()=>{bgm.paused?bgm.play().catch(()=>{}):bgm.pause()};
-$("start").onclick=()=>{$("title").hidden=true;bgm.volume=.7;bgm.play().catch(()=>{});hud();loadLevel();};
-hud();bg(L[0].s);requestAnimationFrame(frame);
+addEventListener("keydown",e=>{
+  if(map[e.key]){ keys[map[e.key]]=1; if(st!="title") e.preventDefault(); }
+  if((e.key===" "||e.key==="Enter"||e.key==="z"||e.key==="Z")&&(st==="walk"||st==="banner")){ e.preventDefault(); doAction(); }
+  if(st=="dialog"&&"123".includes(e.key)){ const b=$("opts").querySelectorAll("button")[+e.key-1]; if(b&&b.textContent.match(/^\d/)) b.click(); }
+});
+addEventListener("keyup",e=>{ if(map[e.key]) keys[map[e.key]]=0; });
+
+const joyZone=$("joyZone"), joyStick=$("joyStick"); let joyPointerId=null; const maxRadius=30;
+function updateJoystick(cx0,cy0){
+  const r=joyZone.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  let dx=cx0-cx, dy=cy0-cy; const dist=Math.hypot(dx,dy);
+  if(dist>maxRadius){ dx=dx/dist*maxRadius; dy=dy/dist*maxRadius; }
+  joyStick.style.transform=`translate(${dx}px, ${dy}px)`; joyVec.x=dx/maxRadius; joyVec.y=dy/maxRadius;
+}
+function resetJoystick(){ joyPointerId=null; joyStick.classList.remove("active"); joyStick.style.transform="translate(0px, 0px)"; joyVec.x=0; joyVec.y=0; }
+joyZone.addEventListener("pointerdown",e=>{ e.preventDefault(); initAudio(); if(joyPointerId===null){ joyPointerId=e.pointerId; joyZone.setPointerCapture(e.pointerId); joyStick.classList.add("active"); updateJoystick(e.clientX,e.clientY); } });
+joyZone.addEventListener("pointermove",e=>{ if(e.pointerId===joyPointerId){ e.preventDefault(); updateJoystick(e.clientX,e.clientY); } });
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>joyZone.addEventListener(ev,e=>{ if(e.pointerId===joyPointerId) resetJoystick(); }));
+
+const actBtn=$("actBtn");
+actBtn.addEventListener("pointerdown",e=>{ e.preventDefault(); actBtn.classList.add("pressed"); doAction(); });
+["pointerup","pointerleave","pointercancel"].forEach(ev=>actBtn.addEventListener(ev,()=>actBtn.classList.remove("pressed")));
+
+c.addEventListener("pointerdown",e=>{
+  initAudio();
+  const r=c.getBoundingClientRect(), tx=(e.clientX-r.left)/r.width*240, ty2=(e.clientY-r.top)/r.height*160;
+  if(Math.hypot(tx-(P.x+5),ty2-(P.y+8))<20) doAction();
+});
+
+$("mute").onclick=()=>{ muted=!muted; $("mute").textContent=muted?"♪ OFF":"♪ ON"; if(muted) bgm.pause(); else bgm.play().catch(()=>{}); };
+$("start").onclick=()=>{ initAudio(); $("title").hidden=true; bgm.volume=.75; if(!muted) bgm.play().catch(()=>{}); hud(); loadLevel(); };
+
+hud(); bg(L[0].s); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
